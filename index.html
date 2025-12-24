@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Virtual Logic Judge</title>
+    <style>
+        /* CSS: This is the 'Paint' section */
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { display: flex; background: #16213e; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #0f3460; }
+        .judge-side { margin-right: 50px; text-align: center; width: 250px; }
+        #judge-img { width: 180px; filter: drop-shadow(0 0 10px #00d2ff); transition: 0.3s; }
+        .bubble { background: white; color: #16213e; padding: 15px; border-radius: 15px; margin-top: 20px; font-weight: bold; position: relative; min-height: 40px; line-height: 1.4; }
+        .bubble::after { content: ''; position: absolute; top: -10px; left: 50%; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 10px solid white; transform: translateX(-50%); }
+        .input-side { width: 320px; display: flex; flex-direction: column; }
+        input { padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 14px; }
+        button { padding: 15px; background: #e94560; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 15px; font-size: 16px; }
+        button:hover { background: #ff5e78; transform: translateY(-2px); }
+        label { font-size: 13px; color: #add8e6; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="judge-side">
+        <img id="judge-img" src="https://openmoji.org/data/color/svg/1F9D1-200D-2696-FE0F.svg" alt="Judge">
+        <div id="bubble" class="bubble">Greetings! State your rule and your evidence for me to judge.</div>
+    </div>
+
+    <div class="input-side">
+        <h2 style="margin-top:0;">Logic Judge v1.0</h2>
+        <label>IF IT IS...</label>
+        <input type="text" id="ruleCond" placeholder="e.g., raining">
+        <label>THEN IT MUST BE...</label>
+        <input type="text" id="ruleRes" placeholder="e.g., cloudy">
+        <hr style="width:100%; border: 0.5px solid #0f3460; margin: 15px 0;">
+        <label>IS IT CURRENTLY <span id="label1">___</span>? (yes/no)</label>
+        <input type="text" id="fact1">
+        <label>IS IT CURRENTLY <span id="label2">___</span>? (yes/no)</label>
+        <input type="text" id="fact2">
+        <button onclick="runJudge()">JUDGE STATEMENT</button>
+    </div>
+</div>
+
+<script>
+    /* JAVASCRIPT: This is the 'Brain' section */
+    
+    // Updates the labels automatically as you type
+    document.getElementById('ruleCond').addEventListener('input', (e) => {
+        document.getElementById('label1').innerText = e.target.value.toUpperCase() || "___";
+    });
+    document.getElementById('ruleRes').addEventListener('input', (e) => {
+        document.getElementById('label2').innerText = e.target.value.toUpperCase() || "___";
+    });
+
+    function runJudge() {
+        const condWord = document.getElementById('ruleCond').value;
+        const resWord = document.getElementById('ruleRes').value;
+        const f1 = document.getElementById('fact1').value.toLowerCase().trim();
+        const f2 = document.getElementById('fact2').value.toLowerCase().trim();
+        const bubble = document.getElementById('bubble');
+        const img = document.getElementById('judge-img');
+
+        let message = "";
+
+        // The Logic Judge
+        if (f1 === "yes" && f2 === "no") {
+            message = "LIAR! If it is " + condWord + ", it MUST be " + resWord + "! Order in the court!";
+            bubble.style.background = "#ff7675";
+            img.style.transform = "rotate(-10deg) scale(1.1)";
+        } else {
+            message = "The statement is logically valid. You are telling the truth!";
+            bubble.style.background = "#55efc4";
+            img.style.transform = "rotate(0deg) scale(1)";
+        }
+
+        bubble.innerText = message;
+
+        // VOICE: Make the computer talk
+        const speech = new SpeechSynthesisUtterance(message);
+        speech.rate = 0.9;
+        window.speechSynthesis.speak(speech);
+    }
+</script>
+
+</body>
+</html>
